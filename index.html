@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HckIT — Smart IT Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050810;
+    --dark: #0a0f1e;
+    --card-bg: #0d1425;
+    --border: rgba(0,180,255,0.12);
+    --blue: #00b4ff;
+    --blue-glow: rgba(0,180,255,0.3);
+    --blue-deep: #0066cc;
+    --white: #f0f6ff;
+    --gray: #8899bb;
+    --accent: #00e5ff;
+    --success: #00ff88;
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--body);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* GRID LINES BG */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* ─── LANG TOGGLE ─── */
+  .lang-bar {
+    position: fixed;
+    top: 0; right: 0; left: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 2rem;
+    height: 48px;
+    background: rgba(5,8,16,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+
+  .lang-toggle {
+    display: flex;
+    gap: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+  }
+  .lang-toggle button {
+    background: none;
+    border: none;
+    color: var(--gray);
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .lang-toggle button.active {
+    background: var(--blue);
+    color: var(--black);
+    font-weight: 700;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 48px; left: 0; right: 0;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+    background: rgba(5,8,16,0.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--blue); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--blue); }
+
+  .nav-cta {
+    background: var(--blue);
+    color: var(--black) !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    font-family: var(--mono);
+    font-size: 0.75rem !important;
+    letter-spacing: 0.05em !important;
+    transition: box-shadow 0.3s, background 0.2s !important;
+  }
+  .nav-cta:hover {
+    background: var(--accent) !important;
+    box-shadow: 0 0 20px var(--blue-glow) !important;
+    color: var(--black) !important;
+  }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--white);
+    transition: all 0.3s;
+  }
+
+  /* ─── SECTIONS ─── */
+  section { position: relative; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 112px;
+    overflow: hidden;
+    background: var(--black);
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: 10%;
+    right: -10%;
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(0,180,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-glow-2 {
+    position: absolute;
+    bottom: 0;
+    left: -5%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,102,204,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--blue);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--blue);
+  }
+
+  .hero-title {
+    font-family: var(--display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title .accent { color: var(--blue); }
+  .hero-title .line2 {
+    display: block;
+    font-size: clamp(1.6rem, 3vw, 2.8rem);
+    font-weight: 400;
+    color: var(--gray);
+    letter-spacing: -0.01em;
+    margin-top: 0.3rem;
+  }
+
+  .hero-sub {
+    color: var(--gray);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--blue);
+    color: var(--black);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.85rem 2rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .btn-primary:hover {
+    background: var(--accent);
+    box-shadow: 0 0 30px var(--blue-glow), 0 4px 20px rgba(0,180,255,0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.85rem 2rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .btn-secondary:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    box-shadow: 0 0 20px rgba(0,180,255,0.1);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* HERO SVG ILLUSTRATION */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-svg-wrap {
+    width: 100%;
+    max-width: 520px;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-16px); }
+  }
+
+  /* ─── ABOUT ─── */
+  #about {
+    padding: 7rem 0;
+    background: var(--dark);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--blue);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-label::before {
+    content: '//';
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .section-title .accent { color: var(--blue); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: var(--gray);
+    font-size: 0.975rem;
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .about-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .about-feat {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    font-size: 0.85rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+  .about-feat svg { color: var(--blue); flex-shrink: 0; margin-top: 2px; }
+
+  .about-visual {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-visual::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0,180,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .terminal {
+    background: #070c18;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(0,180,255,0.15);
+  }
+  .terminal-header {
+    background: #0d1425;
+    padding: 0.7rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(0,180,255,0.1);
+  }
+  .terminal-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .terminal-title {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-left: 0.5rem;
+  }
+  .terminal-body {
+    padding: 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 2;
+  }
+  .t-green { color: var(--success); }
+  .t-blue { color: var(--blue); }
+  .t-gray { color: var(--gray); }
+  .t-white { color: var(--white); }
+  .t-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--blue);
+    animation: blink 1s step-end infinite;
+    vertical-align: middle;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ─── SERVICES ─── */
+  #services {
+    padding: 7rem 0;
+    background: var(--black);
+  }
+
+  .section-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 4rem;
+  }
+  .section-header .section-label { justify-content: center; }
+  .section-desc {
+    color: var(--gray);
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .service-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover {
+    border-color: rgba(0,180,255,0.3);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(0,180,255,0.08);
+  }
+  .service-card:hover::before { opacity: 1; }
+
+  .service-icon {
+    width: 52px;
+    height: 52px;
+    background: rgba(0,180,255,0.1);
+    border: 1px solid rgba(0,180,255,0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.4rem;
+    color: var(--blue);
+    transition: all 0.3s;
+  }
+  .service-card:hover .service-icon {
+    background: rgba(0,180,255,0.2);
+    box-shadow: 0 0 20px rgba(0,180,255,0.2);
+  }
+
+  .service-name {
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+  .service-desc {
+    font-size: 0.85rem;
+    color: var(--gray);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ─── WHY ─── */
+  #why {
+    padding: 7rem 0;
+    background: var(--dark);
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .benefits-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.2rem 1.5rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.3s;
+  }
+  .benefit-item:hover {
+    border-color: rgba(0,180,255,0.25);
+    transform: translateX(6px);
+  }
+  .benefit-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(0,180,255,0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue);
+    flex-shrink: 0;
+  }
+  .benefit-content {}
+  .benefit-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+    color: var(--white);
+  }
+  .benefit-desc {
+    font-size: 0.8rem;
+    color: var(--gray);
+    font-weight: 300;
+  }
+
+  /* ─── PROCESS ─── */
+  #process {
+    padding: 7rem 0;
+    background: var(--black);
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: calc(12.5% + 14px);
+    right: calc(12.5% + 14px);
+    height: 1px;
+    background: linear-gradient(90deg, var(--blue), rgba(0,180,255,0.3), var(--blue));
+    opacity: 0.3;
+  }
+
+  .step-card {
+    text-align: center;
+    position: relative;
+  }
+  .step-num {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--blue);
+    margin: 0 auto 1.5rem;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .step-card:hover .step-num {
+    background: rgba(0,180,255,0.15);
+    border-color: var(--blue);
+    box-shadow: 0 0 20px var(--blue-glow);
+  }
+  .step-title {
+    font-family: var(--display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+  .step-desc {
+    font-size: 0.82rem;
+    color: var(--gray);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ─── PLANS ─── */
+  #plans {
+    padding: 7rem 0;
+    background: var(--dark);
+  }
+
+  .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .plan-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .plan-card.featured {
+    border-color: var(--blue);
+    box-shadow: 0 0 40px rgba(0,180,255,0.12);
+  }
+  .plan-card.featured::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,180,255,0.05), transparent);
+    pointer-events: none;
+  }
+  .plan-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    border-color: rgba(0,180,255,0.4);
+  }
+
+  .plan-badge {
+    display: inline-block;
+    background: var(--blue);
+    color: var(--black);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .plan-name {
+    font-family: var(--display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .plan-sub {
+    font-size: 0.82rem;
+    color: var(--gray);
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+  .plan-price {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--blue);
+    background: rgba(0,180,255,0.08);
+    border: 1px solid rgba(0,180,255,0.2);
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .plan-features {
+    list-style: none;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.84rem;
+    color: var(--gray);
+    font-weight: 300;
+  }
+  .plan-features li svg { color: var(--blue); flex-shrink: 0; }
+
+  .btn-plan {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: transparent;
+    color: var(--blue);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--blue);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .btn-plan:hover, .plan-card.featured .btn-plan {
+    background: var(--blue);
+    color: var(--black);
+    box-shadow: 0 0 20px var(--blue-glow);
+  }
+
+  /* ─── CTA ─── */
+  #cta {
+    padding: 7rem 0;
+    background: var(--black);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #cta::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(0,180,255,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-family: var(--display);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+    position: relative;
+  }
+  .cta-sub {
+    color: var(--gray);
+    font-size: 1rem;
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ─── CONTACT ─── */
+  #contact {
+    padding: 7rem 0;
+    background: var(--dark);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 4rem;
+  }
+
+  .contact-info {}
+  .contact-info p {
+    color: var(--gray);
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+  .contact-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .channel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+  .channel:hover {
+    border-color: rgba(0,180,255,0.3);
+    transform: translateX(4px);
+  }
+  .channel-icon {
+    width: 38px;
+    height: 38px;
+    background: rgba(0,180,255,0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--blue);
+    flex-shrink: 0;
+  }
+  .channel-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .channel-value {
+    font-size: 0.9rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  /* FORM */
+  .contact-form {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-group {
+    margin-bottom: 1.2rem;
+  }
+  .form-group label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    color: var(--white);
+    font-family: var(--body);
+    font-size: 0.88rem;
+    outline: none;
+    transition: all 0.3s;
+    appearance: none;
+  }
+  .form-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2300b4ff' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+  }
+  .form-group select option { background: var(--dark); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0,180,255,0.08);
+  }
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: rgba(136,153,187,0.5); }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+
+  .form-submit {
+    width: 100%;
+    background: var(--blue);
+    color: var(--black);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+  .form-submit:hover {
+    background: var(--accent);
+    box-shadow: 0 0 30px var(--blue-glow);
+    transform: translateY(-2px);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #030609;
+    border-top: 1px solid var(--border);
+    padding: 4rem 0 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand .nav-logo {
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .footer-brand p {
+    font-size: 0.83rem;
+    color: var(--gray);
+    font-weight: 300;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .social-links {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .social-link {
+    width: 36px;
+    height: 36px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray);
+    text-decoration: none;
+    transition: all 0.3s;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .social-link:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    box-shadow: 0 0 12px rgba(0,180,255,0.2);
+  }
+
+  .footer-col h4 {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--white);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 1.2rem;
+  }
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .footer-links a {
+    font-size: 0.84rem;
+    color: var(--gray);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--blue); }
+
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--gray);
+    letter-spacing: 0.05em;
+  }
+  .footer-copy span { color: var(--blue); }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fade-up:nth-child(2) { transition-delay: 0.1s; }
+  .fade-up:nth-child(3) { transition-delay: 0.2s; }
+  .fade-up:nth-child(4) { transition-delay: 0.3s; }
+  .fade-up:nth-child(5) { transition-delay: 0.4s; }
+  .fade-up:nth-child(6) { transition-delay: 0.5s; }
+
+  /* ─── MOBILE NAV ─── */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 112px;
+    left: 0; right: 0;
+    background: rgba(5,8,16,0.98);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    z-index: 998;
+    padding: 1.5rem 2rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.2s;
+  }
+  .mobile-menu a:last-child { border: none; }
+  .mobile-menu a:hover { color: var(--blue); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .plans-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .about-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .process-steps::before { display: none; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LANG BAR -->
+<div class="lang-bar">
+  <div class="lang-toggle">
+    <button class="active" onclick="setLang('en')" id="btn-en">EN</button>
+    <button onclick="setLang('es')" id="btn-es">ES</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">Hck<span>IT</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" data-en="About" data-es="Nosotros">About</a></li>
+    <li><a href="#services" data-en="Services" data-es="Servicios">Services</a></li>
+    <li><a href="#process" data-en="Process" data-es="Proceso">Process</a></li>
+    <li><a href="#plans" data-en="Plans" data-es="Planes">Plans</a></li>
+    <li><a href="#contact" class="nav-cta" data-en="Get a Quote" data-es="Cotizar">Get a Quote</a></li>
+  </ul>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMenu()" data-en="About" data-es="Nosotros">About</a>
+  <a href="#services" onclick="closeMenu()" data-en="Services" data-es="Servicios">Services</a>
+  <a href="#process" onclick="closeMenu()" data-en="Process" data-es="Proceso">Process</a>
+  <a href="#plans" onclick="closeMenu()" data-en="Plans" data-es="Planes">Plans</a>
+  <a href="#contact" onclick="closeMenu()" data-en="Get a Quote" data-es="Cotizar">Get a Quote</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow-2"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-tag" data-en="IT Solutions for Business" data-es="Soluciones IT para Negocios">IT Solutions for Business</div>
+        <h1 class="hero-title">
+          Hck<span class="accent">IT</span>
+          <span class="line2" data-en="Smart IT Solutions for Growing Businesses" data-es="Tecnología segura, rápida y confiable para tu negocio">Smart IT Solutions for Growing Businesses</span>
+        </h1>
+        <p class="hero-sub" data-en="We keep your technology running so you can focus on what matters most — growing your business. Fast, reliable, and affordable IT support for small and medium companies." data-es="Mantenemos tu tecnología funcionando para que puedas enfocarte en lo que más importa: hacer crecer tu negocio. Soporte IT rápido, confiable y accesible para pequeñas y medianas empresas.">
+          We keep your technology running so you can focus on what matters most — growing your business. Fast, reliable, and affordable IT support for small and medium companies.
+        </p>
+        <div class="hero-btns">
+          <a href="#contact" class="btn-primary" data-en="→ Get a Quote" data-es="→ Solicitar Cotización">→ Get a Quote</a>
+          <a href="#services" class="btn-secondary" data-en="View Services" data-es="Ver Servicios">View Services</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num">24h</div>
+            <div class="stat-label" data-en="Response Time" data-es="Tiempo Respuesta">Response Time</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">6+</div>
+            <div class="stat-label" data-en="IT Services" data-es="Servicios IT">IT Services</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">100%</div>
+            <div class="stat-label" data-en="Committed" data-es="Comprometidos">Committed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-svg-wrap">
+          <svg viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <!-- Background grid -->
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00b4ff" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#0066cc" stop-opacity="0.1"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- Main server rack -->
+            <rect x="150" y="40" width="200" height="280" rx="12" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.3" stroke-width="1.5"/>
+            <!-- Server units -->
+            <rect x="168" y="60" width="164" height="28" rx="5" fill="#0a1020" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1"/>
+            <circle cx="185" cy="74" r="5" fill="#00ff88" filter="url(#glow)"/>
+            <rect x="198" y="70" width="80" height="3" rx="1.5" fill="#1a2a4a"/>
+            <rect x="198" y="76" width="50" height="3" rx="1.5" fill="#1a2a4a"/>
+
+            <rect x="168" y="98" width="164" height="28" rx="5" fill="#0a1020" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1"/>
+            <circle cx="185" cy="112" r="5" fill="#00b4ff" filter="url(#glow)"/>
+            <rect x="198" y="108" width="90" height="3" rx="1.5" fill="#1a2a4a"/>
+            <rect x="198" y="114" width="60" height="3" rx="1.5" fill="#1a2a4a"/>
+
+            <rect x="168" y="136" width="164" height="28" rx="5" fill="#0a1020" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1"/>
+            <circle cx="185" cy="150" r="5" fill="#00ff88" filter="url(#glow)"/>
+            <rect x="198" y="146" width="70" height="3" rx="1.5" fill="#1a2a4a"/>
+            <rect x="198" y="152" width="45" height="3" rx="1.5" fill="#1a2a4a"/>
+
+            <rect x="168" y="174" width="164" height="28" rx="5" fill="#0a1020" stroke="#00b4ff" stroke-opacity="0.25" stroke-width="1"/>
+            <circle cx="185" cy="188" r="5" fill="#ff6b35" opacity="0.8"/>
+            <rect x="198" y="184" width="85" height="3" rx="1.5" fill="#1a2a4a"/>
+            <rect x="198" y="190" width="55" height="3" rx="1.5" fill="#1a2a4a"/>
+
+            <!-- Network lines -->
+            <path d="M350 80 L420 60 L420 120" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="420" cy="60" r="6" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.6" stroke-width="1.5"/>
+            <circle cx="420" cy="120" r="6" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.6" stroke-width="1.5"/>
+            <circle cx="420" cy="180" r="6" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.6" stroke-width="1.5"/>
+            <path d="M350 120 L420 120" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <path d="M350 188 L420 180" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+            <path d="M150 80 L80 60 L80 120" stroke="#00b4ff" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="80" cy="60" r="6" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.5" stroke-width="1.5"/>
+            <circle cx="80" cy="120" r="6" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.5" stroke-width="1.5"/>
+            <path d="M150 188 L80 180" stroke="#00b4ff" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="80" cy="180" r="6" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.5" stroke-width="1.5"/>
+
+            <!-- Shield icon (security) -->
+            <g transform="translate(200, 250)">
+              <path d="M50 8 L88 24 L88 52 C88 72 70 88 50 96 C30 88 12 72 12 52 L12 24 Z" fill="rgba(0,180,255,0.08)" stroke="#00b4ff" stroke-width="1.5" stroke-opacity="0.6"/>
+              <path d="M37 52 L46 61 L63 44" stroke="#00b4ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+            </g>
+
+            <!-- Decorative dots -->
+            <circle cx="250" cy="370" r="3" fill="#00b4ff" opacity="0.4"/>
+            <circle cx="270" cy="385" r="2" fill="#00b4ff" opacity="0.3"/>
+            <circle cx="230" cy="385" r="2" fill="#00b4ff" opacity="0.3"/>
+            <circle cx="250" cy="400" r="1.5" fill="#00b4ff" opacity="0.2"/>
+
+            <!-- Floating data packets -->
+            <rect x="60" y="230" width="40" height="20" rx="4" fill="#0d1425" stroke="#00b4ff" stroke-opacity="0.4" stroke-width="1">
+              <animateTransform attributeName="transform" type="translate" values="0,0;0,-10;0,0" dur="3s" repeatCount="indefinite"/>
+            </rect>
+            <text x="80" y="244" text-anchor="middle" font-family="monospace" font-size="7" fill="#00b4ff" opacity="0.8">DATA</text>
+
+            <rect x="400" y="230" width="44" height="20" rx="4" fill="#0d1425" stroke="#00ff88" stroke-opacity="0.4" stroke-width="1">
+              <animateTransform attributeName="transform" type="translate" values="0,0;0,-8;0,0" dur="4s" repeatCount="indefinite"/>
+            </rect>
+            <text x="422" y="244" text-anchor="middle" font-family="monospace" font-size="7" fill="#00ff88" opacity="0.8">SECURE</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text fade-up">
+        <div class="section-label" data-en="About HckIT" data-es="Sobre Nosotros">About HckIT</div>
+        <h2 class="section-title" data-en="Technology that works <span class='accent'>for you</span>" data-es="Tecnología que trabaja <span class='accent'>para ti</span>">
+          Technology that works <span class="accent">for you</span>
+        </h2>
+        <p data-en="HckIT helps local businesses keep their technology running efficiently and securely. We understand that technology problems can slow down your operations — that's why we respond fast and solve problems right the first time." data-es="HckIT ayuda a negocios locales a mantener su tecnología funcionando de manera eficiente y segura. Entendemos que los problemas tecnológicos pueden frenar tus operaciones, por eso respondemos rápido y resolvemos bien desde la primera vez.">
+          HckIT helps local businesses keep their technology running efficiently and securely. We understand that technology problems can slow down your operations — that's why we respond fast and solve problems right the first time.
+        </p>
+        <p data-en="We focus on delivering practical, affordable, and professional solutions so you can concentrate on running your business without worrying about technical issues. No complicated jargon — just clear communication and real results." data-es="Nos enfocamos en brindar soluciones prácticas, accesibles y profesionales para que puedas concentrarte en operar tu negocio sin preocuparte por problemas técnicos. Sin lenguaje complicado, solo comunicación clara y resultados reales.">
+          We focus on delivering practical, affordable, and professional solutions so you can concentrate on running your business without worrying about technical issues. No complicated jargon — just clear communication and real results.
+        </p>
+        <div class="about-features">
+          <div class="about-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-en="Fast response time" data-es="Respuesta rápida">Fast response time</span>
+          </div>
+          <div class="about-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-en="Clear communication" data-es="Comunicación clara">Clear communication</span>
+          </div>
+          <div class="about-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-en="Local business focus" data-es="Enfoque en negocios locales">Local business focus</span>
+          </div>
+          <div class="about-feat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-en="Security-first mindset" data-es="Enfoque en seguridad">Security-first mindset</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-visual fade-up">
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="terminal-dot" style="background:#ff5f57"></div>
+            <div class="terminal-dot" style="background:#febc2e"></div>
+            <div class="terminal-dot" style="background:#28c840"></div>
+            <span class="terminal-title">hckit-status.sh</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-blue">$</span> <span class="t-white">hckit --check-systems</span></div>
+            <div class="t-gray">→ Scanning network infrastructure...</div>
+            <div><span class="t-green">✓</span> <span class="t-white">Network</span> <span class="t-green">SECURED</span></div>
+            <div><span class="t-green">✓</span> <span class="t-white">Firewall</span> <span class="t-green">ACTIVE</span></div>
+            <div><span class="t-green">✓</span> <span class="t-white">Devices</span> <span class="t-green">ONLINE</span></div>
+            <div><span class="t-green">✓</span> <span class="t-white">Backups</span> <span class="t-green">UP TO DATE</span></div>
+            <div class="t-gray">→ Running security audit...</div>
+            <div><span class="t-blue">»</span> <span class="t-white">All systems operational</span></div>
+            <div><span class="t-blue">$</span> <span class="t-cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="services">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label" data-en="What We Do" data-es="Lo Que Hacemos">What We Do</div>
+      <h2 class="section-title" data-en="Our <span class='accent'>Services</span>" data-es="Nuestros <span class='accent'>Servicios</span>">Our <span class="accent">Services</span></h2>
+      <p class="section-desc" data-en="Complete IT solutions designed for small and medium businesses. From daily tech support to full system setup and automation." data-es="Soluciones IT completas diseñadas para pequeñas y medianas empresas. Desde soporte técnico diario hasta configuración de sistemas y automatización.">
+        Complete IT solutions designed for small and medium businesses. From daily tech support to full system setup and automation.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      <!-- Service 1 -->
+      <div class="service-card fade-up">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+        </div>
+        <div class="service-name" data-en="IT Support & Troubleshooting" data-es="Soporte IT y Resolución de Problemas">IT Support & Troubleshooting</div>
+        <p class="service-desc" data-en="Technical support for computers, printers, software issues, and day-to-day technology problems. Fast diagnosis and reliable fixes." data-es="Soporte técnico para computadoras, impresoras, software y problemas tecnológicos del día a día. Diagnóstico rápido y soluciones confiables.">
+          Technical support for computers, printers, software issues, and day-to-day technology problems. Fast diagnosis and reliable fixes.
+        </p>
+      </div>
+      <!-- Service 2 -->
+      <div class="service-card fade-up">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/>
+          </svg>
+        </div>
+        <div class="service-name" data-en="Network Setup & Maintenance" data-es="Redes y Mantenimiento">Network Setup & Maintenance</div>
+        <p class="service-desc" data-en="Installation, configuration and maintenance of Wi-Fi networks, routers, switches, and structured cabling for your office." data-es="Instalación, configuración y mantenimiento de redes Wi-Fi, routers, switches y cableado básico para tu oficina.">
+          Installation, configuration and maintenance of Wi-Fi networks, routers, switches, and structured cabling for your office.
+        </p>
+      </div>
+      <!-- Service 3 -->
+      <div class="service-card fade-up">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="service-name" data-en="Cybersecurity Basics" data-es="Ciberseguridad Básica">Cybersecurity Basics</div>
+        <p class="service-desc" data-en="Protection against viruses, unauthorized access, weak passwords, and security bad practices. Keep your data and systems safe." data-es="Protección contra virus, accesos no autorizados, contraseñas débiles y malas prácticas de seguridad. Mantén tus datos y sistemas seguros.">
+          Protection against viruses, unauthorized access, weak passwords, and security bad practices. Keep your data and systems safe.
+        </p>
+      </div>
+      <!-- Service 4 -->
+      <div class="service-card fade-up">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </div>
+        <div class="service-name" data-en="Computer & Device Setup" data-es="Configuración de Equipos">Computer & Device Setup</div>
+        <p class="service-desc" data-en="Setup and configuration of laptops, desktops, printers, scanners, and all office devices. Ready to work from day one." data-es="Configuración de laptops, desktops, impresoras, scanners y todos los dispositivos de oficina. Listos para trabajar desde el primer día.">
+          Setup and configuration of laptops, desktops, printers, scanners, and all office devices. Ready to work from day one.
+        </p>
+      </div>
+      <!-- Service 5 -->
+      <div class="service-card fade-up">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="service-name" data-en="Business Automation" data-es="Automatización de Negocios">Business Automation</div>
+        <p class="service-desc" data-en="Automate repetitive tasks like reminders, reports, forms, emails, and workflows. Save time and reduce human error." data-es="Automatiza tareas repetitivas como recordatorios, reportes, formularios, correos y flujos de trabajo. Ahorra tiempo y reduce errores.">
+          Automate repetitive tasks like reminders, reports, forms, emails, and workflows. Save time and reduce human error.
+        </p>
+      </div>
+      <!-- Service 6 -->
+      <div class="service-card fade-up">
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+        </div>
+        <div class="service-name" data-en="IT Consulting" data-es="Consultoría IT">IT Consulting</div>
+        <p class="service-desc" data-en="Technology recommendations to improve your processes, reduce errors, and optimize operations. Strategic guidance for smarter decisions." data-es="Recomendaciones tecnológicas para mejorar tus procesos, reducir errores y optimizar operaciones. Orientación estratégica para decisiones más inteligentes.">
+          Technology recommendations to improve your processes, reduce errors, and optimize operations. Strategic guidance for smarter decisions.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WHY ═══ -->
+<section id="why">
+  <div class="container">
+    <div class="why-grid">
+      <div class="fade-up">
+        <div class="section-label" data-en="Why HckIT" data-es="Por Qué HckIT">Why HckIT</div>
+        <h2 class="section-title" data-en="The IT partner your business <span class='accent'>deserves</span>" data-es="El socio IT que tu negocio <span class='accent'>merece</span>">
+          The IT partner your business <span class="accent">deserves</span>
+        </h2>
+        <p style="color:var(--gray); font-weight:300; font-size:0.95rem; line-height:1.8; margin-top:1rem;" data-en="We're not a large corporation with slow response times and complicated support tickets. We're a focused team that cares about your business and treats your problems as our own." data-es="No somos una corporación grande con tiempos de respuesta lentos y tickets complicados. Somos un equipo enfocado que se preocupa por tu negocio y trata tus problemas como propios.">
+          We're not a large corporation with slow response times and complicated support tickets. We're a focused team that cares about your business and treats your problems as our own.
+        </p>
+      </div>
+
+      <ul class="benefits-list fade-up">
+        <li class="benefit-item">
+          <div class="benefit-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="benefit-content">
+            <div class="benefit-title" data-en="Fast Response" data-es="Respuesta Rápida">Fast Response</div>
+            <div class="benefit-desc" data-en="We prioritize your issues and respond quickly to minimize downtime." data-es="Priorizamos tus problemas y respondemos rápido para minimizar el tiempo de inactividad.">We prioritize your issues and respond quickly to minimize downtime.</div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <div class="benefit-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          </div>
+          <div class="benefit-content">
+            <div class="benefit-title" data-en="Practical Solutions" data-es="Soluciones Prácticas">Practical Solutions</div>
+            <div class="benefit-desc" data-en="No unnecessary complexity. We fix what's broken and improve what needs improvement." data-es="Sin complejidad innecesaria. Arreglamos lo que está roto y mejoramos lo que necesita mejorar.">No unnecessary complexity. We fix what's broken and improve what needs improvement.</div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <div class="benefit-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="benefit-content">
+            <div class="benefit-title" data-en="Personalized Service" data-es="Servicio Personalizado">Personalized Service</div>
+            <div class="benefit-desc" data-en="We learn your business and provide solutions tailored to your specific needs." data-es="Conocemos tu negocio y proporcionamos soluciones adaptadas a tus necesidades específicas.">We learn your business and provide solutions tailored to your specific needs.</div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <div class="benefit-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="benefit-content">
+            <div class="benefit-title" data-en="Clear Communication" data-es="Comunicación Clara">Clear Communication</div>
+            <div class="benefit-desc" data-en="We explain everything in plain language. No confusing jargon, no surprises." data-es="Explicamos todo en lenguaje claro. Sin jerga confusa, sin sorpresas.">We explain everything in plain language. No confusing jargon, no surprises.</div>
+          </div>
+        </li>
+        <li class="benefit-item">
+          <div class="benefit-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="benefit-content">
+            <div class="benefit-title" data-en="Security & Efficiency Focus" data-es="Enfoque en Seguridad y Eficiencia">Security & Efficiency Focus</div>
+            <div class="benefit-desc" data-en="Every solution is designed with security and performance as core priorities." data-es="Cada solución está diseñada con la seguridad y el rendimiento como prioridades fundamentales.">Every solution is designed with security and performance as core priorities.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROCESS ═══ -->
+<section id="process">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label" data-en="How We Work" data-es="Cómo Trabajamos">How We Work</div>
+      <h2 class="section-title" data-en="Our <span class='accent'>Process</span>" data-es="Nuestro <span class='accent'>Proceso</span>">Our <span class="accent">Process</span></h2>
+    </div>
+    <div class="process-steps">
+      <div class="step-card fade-up">
+        <div class="step-num">01</div>
+        <div class="step-title" data-en="Initial Diagnosis" data-es="Diagnóstico Inicial">Initial Diagnosis</div>
+        <p class="step-desc" data-en="We assess your business's current technology, identify problems, and understand your needs and goals." data-es="Evaluamos la tecnología actual de tu negocio, identificamos problemas y entendemos tus necesidades y objetivos.">We assess your business's current technology, identify problems, and understand your needs and goals.</p>
+      </div>
+      <div class="step-card fade-up">
+        <div class="step-num">02</div>
+        <div class="step-title" data-en="Solution Proposal" data-es="Propuesta de Solución">Solution Proposal</div>
+        <p class="step-desc" data-en="We explain the best options in simple terms, with clear costs and timelines. No surprises." data-es="Explicamos las mejores opciones en términos simples, con costos y plazos claros. Sin sorpresas.">We explain the best options in simple terms, with clear costs and timelines. No surprises.</p>
+      </div>
+      <div class="step-card fade-up">
+        <div class="step-num">03</div>
+        <div class="step-title" data-en="Implementation" data-es="Implementación">Implementation</div>
+        <p class="step-desc" data-en="We install, configure, and resolve everything — with minimal disruption to your daily operations." data-es="Instalamos, configuramos y resolvemos todo, con una interrupción mínima a tus operaciones diarias.">We install, configure, and resolve everything — with minimal disruption to your daily operations.</p>
+      </div>
+      <div class="step-card fade-up">
+        <div class="step-num">04</div>
+        <div class="step-title" data-en="Ongoing Support" data-es="Soporte Continuo">Ongoing Support</div>
+        <p class="step-desc" data-en="We follow up to ensure everything works well and remain available for future needs and adjustments." data-es="Damos seguimiento para asegurar que todo funcione bien y permanecemos disponibles para necesidades y ajustes futuros.">We follow up to ensure everything works well and remain available for future needs and adjustments.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PLANS ═══ -->
+<section id="plans">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-label" data-en="Packages" data-es="Paquetes">Packages</div>
+      <h2 class="section-title" data-en="Choose Your <span class='accent'>Plan</span>" data-es="Elige Tu <span class='accent'>Plan</span>">Choose Your <span class="accent">Plan</span></h2>
+      <p class="section-desc" data-en="Flexible packages designed to fit businesses at every stage. Not sure which fits? We'll help you decide." data-es="Paquetes flexibles diseñados para negocios en cada etapa. ¿No sabes cuál te conviene? Te ayudamos a decidir.">
+        Flexible packages designed to fit businesses at every stage. Not sure which fits? We'll help you decide.
+      </p>
+    </div>
+
+    <div class="plans-grid">
+      <!-- Basic -->
+      <div class="plan-card fade-up">
+        <div class="plan-badge" data-en="STARTER" data-es="BÁSICO">STARTER</div>
+        <div class="plan-name" data-en="Basic IT Support" data-es="Soporte IT Básico">Basic IT Support</div>
+        <p class="plan-sub" data-en="For businesses that need occasional technical help and quick problem solving." data-es="Para negocios que necesitan ayuda técnica ocasional y resolución rápida de problemas.">For businesses that need occasional technical help and quick problem solving.</p>
+        <div class="plan-price" data-en="Custom pricing based on your needs" data-es="Precio personalizado según tus necesidades">Custom pricing based on your needs</div>
+        <ul class="plan-features">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="On-demand tech support" data-es="Soporte técnico bajo demanda">On-demand tech support</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Computer & device troubleshooting" data-es="Solución de problemas en dispositivos">Computer & device troubleshooting</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Software installation & setup" data-es="Instalación y configuración de software">Software installation & setup</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Email & remote support" data-es="Soporte por correo y remoto">Email & remote support</span></li>
+        </ul>
+        <a href="#contact" class="btn-plan" data-en="Get Started" data-es="Comenzar">Get Started</a>
+      </div>
+
+      <!-- Business (featured) -->
+      <div class="plan-card featured fade-up">
+        <div class="plan-badge" data-en="MOST POPULAR" data-es="MÁS POPULAR">MOST POPULAR</div>
+        <div class="plan-name" data-en="Business IT Care" data-es="Cuidado IT Empresarial">Business IT Care</div>
+        <p class="plan-sub" data-en="For companies that need monthly support, proactive maintenance, and basic monitoring." data-es="Para empresas que necesitan soporte mensual, mantenimiento proactivo y monitoreo básico.">For companies that need monthly support, proactive maintenance, and basic monitoring.</p>
+        <div class="plan-price" data-en="Custom pricing based on your needs" data-es="Precio personalizado según tus necesidades">Custom pricing based on your needs</div>
+        <ul class="plan-features">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Everything in Basic" data-es="Todo lo del plan Básico">Everything in Basic</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Monthly preventive maintenance" data-es="Mantenimiento preventivo mensual">Monthly preventive maintenance</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Network monitoring & security checks" data-es="Monitoreo de red y revisiones de seguridad">Network monitoring & security checks</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Priority response time" data-es="Tiempo de respuesta prioritario">Priority response time</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Monthly status report" data-es="Reporte de estado mensual">Monthly status report</span></li>
+        </ul>
+        <a href="#contact" class="btn-plan" data-en="Get Started" data-es="Comenzar">Get Started</a>
+      </div>
+
+      <!-- Automation -->
+      <div class="plan-card fade-up">
+        <div class="plan-badge" data-en="ADVANCED" data-es="AVANZADO">ADVANCED</div>
+        <div class="plan-name" data-en="Automation & Systems" data-es="Automatización y Sistemas">Automation & Systems</div>
+        <p class="plan-sub" data-en="For businesses that want to improve processes with digital tools, automated reports, and smart workflows." data-es="Para negocios que quieren mejorar procesos con herramientas digitales, reportes automatizados y flujos inteligentes.">For businesses that want to improve processes with digital tools, automated reports, and smart workflows.</p>
+        <div class="plan-price" data-en="Custom pricing based on your needs" data-es="Precio personalizado según tus necesidades">Custom pricing based on your needs</div>
+        <ul class="plan-features">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Everything in Business IT Care" data-es="Todo lo del plan Business IT Care">Everything in Business IT Care</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Process automation setup" data-es="Configuración de automatización de procesos">Process automation setup</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Custom dashboards & reporting tools" data-es="Dashboards y herramientas de reporte personalizados">Custom dashboards & reporting tools</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="Digital workflow design" data-es="Diseño de flujos de trabajo digitales">Digital workflow design</span></li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span data-en="IT consulting & strategy" data-es="Consultoría IT y estrategia">IT consulting & strategy</span></li>
+        </ul>
+        <a href="#contact" class="btn-plan" data-en="Get Started" data-es="Comenzar">Get Started</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section id="cta">
+  <div class="grid-bg"></div>
+  <div class="container" style="position:relative;z-index:1">
+    <div class="fade-up" style="font-family:var(--mono);font-size:0.75rem;color:var(--blue);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:1rem;" data-en="// READY TO UPGRADE?" data-es="// ¿LISTO PARA MEJORAR?">// READY TO UPGRADE?</div>
+    <h2 class="cta-title" data-en="Make technology work <span class='accent'>for your business</span>" data-es="Haz que la tecnología trabaje <span class='accent'>a favor de tu negocio</span>">
+      Make technology work <span class="accent">for your business</span>
+    </h2>
+    <p class="cta-sub" data-en="Stop dealing with tech headaches. Let HckIT handle your IT so you can focus on growing your business." data-es="Deja de lidiar con problemas tecnológicos. Deja que HckIT se encargue de tu IT para que puedas enfocarte en hacer crecer tu negocio.">
+      Stop dealing with tech headaches. Let HckIT handle your IT so you can focus on growing your business.
+    </p>
+    <a href="#contact" class="btn-primary" style="font-size:0.85rem;padding:1rem 2.5rem;" data-en="→ Contact HckIT" data-es="→ Contactar a HckIT">→ Contact HckIT</a>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header fade-up" style="max-width:500px;margin-bottom:3rem;text-align:left;">
+      <div class="section-label" data-en="Get In Touch" data-es="Contáctanos">Get In Touch</div>
+      <h2 class="section-title" data-en="Let's solve your <span class='accent'>IT needs</span>" data-es="Resolvámos tus <span class='accent'>necesidades IT</span>">Let's solve your <span class="accent">IT needs</span></h2>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-info fade-up">
+        <p data-en="Tell us about your business and the technology challenges you're facing. We'll get back to you quickly with a clear proposal." data-es="Cuéntanos sobre tu negocio y los desafíos tecnológicos que enfrentas. Te responderemos rápidamente con una propuesta clara.">
+          Tell us about your business and the technology challenges you're facing. We'll get back to you quickly with a clear proposal.
+        </p>
+        <div class="contact-channels">
+          <a href="https://wa.me/19561234567" class="channel">
+            <div class="channel-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </div>
+            <div>
+              <div class="channel-label">WhatsApp</div>
+              <div class="channel-value">+1 (956) 123-4567</div>
+            </div>
+          </a>
+          <a href="tel:+19561234567" class="channel">
+            <div class="channel-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.47 9.5 19.79 19.79 0 01.38 4.88 2 2 0 012.35 2.7h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.5a16 16 0 006.59 6.59l1.86-1.86a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <div>
+              <div class="channel-label" data-en="Phone" data-es="Teléfono">Phone</div>
+              <div class="channel-value">+1 (956) 123-4567</div>
+            </div>
+          </a>
+          <a href="mailto:info@hckit.com" class="channel">
+            <div class="channel-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="channel-label" data-en="Email" data-es="Correo">Email</div>
+              <div class="channel-value">info@hckit.com</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-form fade-up">
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="Your Name" data-es="Tu Nombre">Your Name</label>
+            <input type="text" placeholder="John Doe" data-placeholder-en="John Doe" data-placeholder-es="Juan García">
+          </div>
+          <div class="form-group">
+            <label data-en="Business Name" data-es="Nombre del Negocio">Business Name</label>
+            <input type="text" placeholder="My Business LLC" data-placeholder-en="My Business LLC" data-placeholder-es="Mi Negocio S.A.">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="Email" data-es="Correo Electrónico">Email</label>
+            <input type="email" placeholder="you@example.com" data-placeholder-en="you@example.com" data-placeholder-es="tu@correo.com">
+          </div>
+          <div class="form-group">
+            <label data-en="Phone" data-es="Teléfono">Phone</label>
+            <input type="tel" placeholder="+1 (555) 000-0000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-en="Service Needed" data-es="Servicio Requerido">Service Needed</label>
+          <select id="serviceSelect">
+            <option value="" data-en="— Select a service —" data-es="— Selecciona un servicio —">— Select a service —</option>
+            <option data-en="IT Support & Troubleshooting" data-es="Soporte IT y Resolución de Problemas">IT Support & Troubleshooting</option>
+            <option data-en="Network Setup & Maintenance" data-es="Redes y Mantenimiento">Network Setup & Maintenance</option>
+            <option data-en="Cybersecurity Basics" data-es="Ciberseguridad Básica">Cybersecurity Basics</option>
+            <option data-en="Computer & Device Setup" data-es="Configuración de Equipos">Computer & Device Setup</option>
+            <option data-en="Business Automation" data-es="Automatización de Negocios">Business Automation</option>
+            <option data-en="IT Consulting" data-es="Consultoría IT">IT Consulting</option>
+            <option data-en="Other / Not Sure" data-es="Otro / No estoy seguro">Other / Not Sure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-en="Message" data-es="Mensaje">Message</label>
+          <textarea placeholder="Tell us about your IT needs..." data-placeholder-en="Tell us about your IT needs..." data-placeholder-es="Cuéntanos sobre tus necesidades de IT..."></textarea>
+        </div>
+        <button class="form-submit" data-en="→ SEND MESSAGE" data-es="→ ENVIAR MENSAJE">→ SEND MESSAGE</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">Hck<span>IT</span></a>
+        <p data-en="Smart IT solutions for growing businesses. We keep your technology running so you can focus on what matters." data-es="Soluciones IT inteligentes para negocios en crecimiento. Mantenemos tu tecnología funcionando para que te enfoques en lo que importa.">
+          Smart IT solutions for growing businesses. We keep your technology running so you can focus on what matters.
+        </p>
+        <div class="social-links">
+          <a href="#" class="social-link">in</a>
+          <a href="#" class="social-link">fb</a>
+          <a href="#" class="social-link">ig</a>
+          <a href="#" class="social-link">tw</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-en="Services" data-es="Servicios">Services</h4>
+        <ul class="footer-links">
+          <li><a href="#services" data-en="IT Support" data-es="Soporte IT">IT Support</a></li>
+          <li><a href="#services" data-en="Network Setup" data-es="Redes">Network Setup</a></li>
+          <li><a href="#services" data-en="Cybersecurity" data-es="Ciberseguridad">Cybersecurity</a></li>
+          <li><a href="#services" data-en="Device Setup" data-es="Equipos">Device Setup</a></li>
+          <li><a href="#services" data-en="Automation" data-es="Automatización">Automation</a></li>
+          <li><a href="#services" data-en="Consulting" data-es="Consultoría">Consulting</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-en="Company" data-es="Empresa">Company</h4>
+        <ul class="footer-links">
+          <li><a href="#about" data-en="About Us" data-es="Sobre Nosotros">About Us</a></li>
+          <li><a href="#process" data-en="Our Process" data-es="Nuestro Proceso">Our Process</a></li>
+          <li><a href="#plans" data-en="Plans" data-es="Planes">Plans</a></li>
+          <li><a href="#contact" data-en="Contact" data-es="Contacto">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-en="Contact" data-es="Contacto">Contact</h4>
+        <ul class="footer-links">
+          <li><a href="mailto:info@hckit.com">info@hckit.com</a></li>
+          <li><a href="tel:+19561234567">+1 (956) 123-4567</a></li>
+          <li><a href="https://wa.me/19561234567">WhatsApp</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 <span>HckIT</span>. All rights reserved.</div>
+      <div class="footer-copy" style="color:rgba(136,153,187,0.5)" data-en="Smart IT for growing businesses." data-es="IT inteligente para negocios en crecimiento.">Smart IT for growing businesses.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── LANGUAGE SYSTEM ──
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+
+  // Update all elements with data-en / data-es
+  document.querySelectorAll('[data-en]').forEach(el => {
+    const text = el.getAttribute('data-' + lang);
+    if (text) el.innerHTML = text;
+  });
+
+  // Update select options
+  document.querySelectorAll('select option').forEach(opt => {
+    const text = opt.getAttribute('data-' + lang);
+    if (text) opt.textContent = text;
+  });
+
+  // Update placeholders
+  document.querySelectorAll('[data-placeholder-' + lang + ']').forEach(el => {
+    const ph = el.getAttribute('data-placeholder-' + lang);
+    if (ph) el.placeholder = ph;
+  });
+}
+
+// ── MOBILE MENU ──
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ── INTERSECTION OBSERVER (FADE UP) ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ── SMOOTH NAV ACTIVE ──
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 20) {
+    nav.style.background = 'rgba(5,8,16,0.98)';
+  } else {
+    nav.style.background = 'rgba(5,8,16,0.9)';
+  }
+});
+
+// ── FORM SUBMIT ──
+document.querySelector('.form-submit').addEventListener('click', function() {
+  const original = this.textContent;
+  this.textContent = currentLang === 'en' ? '✓ MESSAGE SENT!' : '✓ ¡MENSAJE ENVIADO!';
+  this.style.background = 'var(--success)';
+  setTimeout(() => {
+    this.textContent = original;
+    this.style.background = '';
+  }, 3000);
+});
+</script>
+</body>
+</html>
